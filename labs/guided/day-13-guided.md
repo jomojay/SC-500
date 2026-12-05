@@ -627,7 +627,7 @@ Day 16 creates its own ACR. Keeping this one for 3 days would cost about US$0.50
 On **Review + create**, read the **estimated price** and record it. Then select **Create** and **write down the time**. Provisioning takes about 5–10 minutes.
 
 When it finishes, add a health probe on `/health`. The default probe hits `/`, which returns 401 because of Easy Auth, and the backend would show *Unhealthy*.
-**Application gateway > Settings > Health probes > + Add**
+**Application gateway > Settings > Health probes.** If the wizard already created a probe named `bes-webapp-https…` (it does when "Create custom probes" was Yes), **edit that one** instead. A backend setting holds only one probe, so the Add panel's Backend settings dropdown will be empty. Otherwise use **+ Add**:
 - Name `probe-health`, Protocol **HTTPS**, **Pick host name from backend settings: Yes**, Path `/health`, interval 30, timeout 30, unhealthy threshold 3
 - Backend settings: `bes-webapp-https`
 - **Test > Add**
