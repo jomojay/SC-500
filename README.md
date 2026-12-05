@@ -59,7 +59,7 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 09 | [Storage authorization and Entra Kerberos](labs/day-09-storage-auth-kerberos.md) | RBAC, SAS, shared-key denial, Azure Files identity | Hands-on + preview |
 | 10 | [Key Vault lifecycle and workload identity](labs/day-10-key-vault.md) | Keys, secrets, certificates, rotation, firewall, managed identity | Hands-on |
 | 11 | [Azure SQL security](labs/day-11-sql-security.md) | Entra admin, auditing, TDE, Always Encrypted design, Defender | Hands-on |
-| 12 | [Enterprise network controls](labs/day-12-enterprise-network-controls.md) | Firewall, VPN, Virtual WAN, VNet Manager, Private Link comparison | Cost-burst + simulation |
+| 12 | [Enterprise network controls](labs/day-12-enterprise-network-controls.md) ([guided walkthrough](labs/guided/day-12-guided.md)) | Firewall, VPN, Virtual WAN, VNet Manager, Private Link comparison | Cost-burst + simulation |
 | 13 | [Secure application platform services](labs/day-13-app-platform.md) ([guided walkthrough](labs/guided/day-13-guided.md)) | App Service/Functions/Logic Apps authentication and networking, WAF | Hands-on + WAF cost-burst |
 | 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) ([guided walkthrough](labs/guided/day-14-guided.md)) | Trusted launch VM with controlled administrative access | Cost-burst |
 | 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) ([guided walkthrough](labs/guided/day-15-guided.md)) | Server protection and hybrid-control decisions | Hands-on + simulation |
