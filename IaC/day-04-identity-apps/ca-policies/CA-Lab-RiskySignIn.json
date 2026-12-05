@@ -1,0 +1,17 @@
+{
+  "displayName": "CA-Lab-RiskySignIn",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "clientAppTypes": ["all"],
+    "applications": { "includeApplications": ["All"] },
+    "users": { "includeUsers": ["All"], "excludeUsers": [] },
+    "signInRiskLevels": ["high", "medium"]
+  },
+  "grantControls": {
+    "operator": "OR",
+    "authenticationStrength": { "id": "00000000-0000-0000-0000-000000000002" }
+  },
+  "sessionControls": {
+    "signInFrequency": { "isEnabled": true, "frequencyInterval": "everyTime", "authenticationType": "primaryAndSecondaryAuthentication" }
+  }
+}

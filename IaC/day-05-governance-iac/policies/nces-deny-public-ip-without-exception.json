@@ -1,0 +1,25 @@
+{
+  "displayName": "NCES - Deny public IP without an approved, unexpired exception",
+  "description": "Denies a public IP address unless it is tagged ExceptionApproved=true and ExceptionExpiry=yyyy-mm-dd with a date that has not passed.",
+  "mode": "Indexed",
+  "metadata": { "category": "Network", "version": "1.0.0" },
+  "parameters": {
+    "effect": { "type": "String", "defaultValue": "Deny", "allowedValues": [ "Audit", "Deny", "Disabled" ], "metadata": { "displayName": "Effect" } }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Network/publicIPAddresses" },
+        {
+          "anyOf": [
+            { "field": "tags['ExceptionApproved']", "notEquals": "true" },
+            { "field": "tags['ExceptionExpiry']", "exists": "false" },
+            { "field": "tags['ExceptionExpiry']", "notMatch": "####-##-##" },
+            { "field": "tags['ExceptionExpiry']", "less": "[utcNow()]" }
+          ]
+        }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

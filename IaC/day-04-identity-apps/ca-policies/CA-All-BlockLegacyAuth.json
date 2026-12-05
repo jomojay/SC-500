@@ -1,0 +1,10 @@
+{
+  "displayName": "CA-All-BlockLegacyAuth",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "clientAppTypes": ["exchangeActiveSync", "other"],
+    "applications": { "includeApplications": ["All"] },
+    "users": { "includeUsers": ["All"], "excludeUsers": [] }
+  },
+  "grantControls": { "operator": "OR", "builtInControls": ["block"] }
+}
