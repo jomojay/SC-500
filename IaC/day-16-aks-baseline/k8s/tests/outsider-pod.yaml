@@ -1,0 +1,30 @@
+# Day 16 NEGATIVE TEST - a pod in a DIFFERENT namespace, even wearing the app=frontend label.
+# Policy "api-allow-from-frontend" has no namespaceSelector, so it only matches frontend pods in pathfinder.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outsider
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fake-frontend
+  namespace: outsider
+  labels: { app: frontend }
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: shell
+      image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+      command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: ["ALL"] }
+      resources:
+        limits: { cpu: 50m, memory: 32Mi }

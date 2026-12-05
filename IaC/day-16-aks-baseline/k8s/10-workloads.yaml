@@ -1,0 +1,79 @@
+# Day 16 - frontend + api, both compliant with PSA "restricted".
+# Replace ${ACR} with your registry name (envsubst does it for you:  envsubst < 10-workloads.yaml | kubectl apply -f -)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: pathfinder
+  labels: { app: api }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: ${ACR}.azurecr.io/pathfinder/api:v1
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            tcpSocket: { port: 8080 }
+            initialDelaySeconds: 3
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: pathfinder
+spec:
+  type: ClusterIP            # internal only, no load balancer and no public IP
+  selector: { app: api }
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: pathfinder
+  labels: { app: frontend }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: frontend }
+  template:
+    metadata:
+      labels: { app: frontend }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: frontend
+          image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+          # Stand-in frontend: calls the API every 30 s so you can see allowed traffic in the logs.
+          command: ["/bin/sh", "-c", "while true; do wget -q -T 3 -O /dev/null http://api:8080/ && echo \"$(date -u +%T) api OK\" || echo \"$(date -u +%T) api FAILED\"; sleep 30; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+            # readOnlyRootFilesystem is deliberately left unset. Day 18 remediates it from a Defender finding.
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
