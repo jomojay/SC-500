@@ -68,7 +68,7 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 18 | [Defender for Containers](labs/day-18-defender-containers.md) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
 | 19 | [Defender CSPM and regulatory compliance](labs/day-19-defender-cspm.md) | Attack paths, agentless scanning, secret findings, standards | Trial |
 | 20 | [Defender workload protection plans](labs/day-20-defender-workload-plans.md) | Storage, Key Vault, SQL, Resource Manager, DNS, and AI protection | Trial + metered add-on |
-| 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
+| 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) ([guided walkthrough](labs/guided/day-21-guided.md)) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
 | 22 | [Content filters, Prompt Shields, and groundedness](labs/day-22-ai-guardrails.md) | Prevent direct and indirect prompt attacks | Hands-on |
 | 23 | [Foundry evaluations](labs/day-23-foundry-evaluations.md) | Quality and risk/safety evaluation evidence | Hands-on |
 | 24 | [AI Red Teaming Agent](labs/day-24-ai-red-teaming.md) | Automated adversarial scan and remediation backlog | Hands-on + preview |
