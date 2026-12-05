@@ -136,7 +136,7 @@ tls:minimumTlsVersion, httpsOnly:enableHttpsTrafficOnly, oauthDefault:defaultToO
 az network private-endpoint list -g $RG_DATA --query "[].{name:name,state:privateLinkServiceConnections[0].privateLinkServiceConnectionState.status}" -o table
 ```
 
-Expected after Days 8 and 9: `publicNetwork: Disabled`, `anonymousBlob: false`, `tls: TLS1_2`, `httpsOnly: true`, and a private endpoint `pe-stsc500data-blob` that is **Approved**. If your Day 9 run already set `sharedKey: false` and a `sasPolicy`, you will only confirm those in Parts 3 and 4.
+Expected after Days 8 and 9: `publicNetwork: Disabled`, `anonymousBlob: false`, `tls: TLS1_2`, `httpsOnly: true`, and a private endpoint `pe-stsc500data-blob` that is **Approved**. If your Day 9 run already set `sharedKey: false` and a `sasPolicy`, you will only confirm those in Parts 3 and 4. If you removed the Blob private endpoint at the end of Day 8 (the Day 8 guide suggests it, since no later lab needs it), nothing here changes: every test in this guide goes through the temporary firewall exception in 0.4.
 
 ### 0.4 Open a temporary, narrow firewall exception
 Day 8 made the account private-only, and Cloud Shell is a public client. So for the duration of this lab you allow **only** your Cloud Shell IP and your browser IP. This is the Storage firewall objective in practice.
@@ -549,7 +549,7 @@ az storage blob list --auth-mode login --account-name $ST -c case-docs -o table 
 az storage account show -g $RG_DATA -n $ST --query "{public:publicNetworkAccess, ipRules:networkAcls.ipRules}" -o jsonc
 ```
 
-Expected: `AuthorizationFailure` from Cloud Shell, and `public: Disabled` with an empty IP list. The private endpoint path from `vnet-app` is unchanged.
+Expected: `AuthorizationFailure` from Cloud Shell, and `public: Disabled` with an empty IP list. If you kept the Blob private endpoint, the private path from `vnet-app` is unchanged.
 
 ### 6.3 Delete today's short-lived items
 1. Remove the CA exclusion from 5.5 (the app is about to disappear). Save the screenshot first.
@@ -564,7 +564,7 @@ Expected: `AuthorizationFailure` from Cloud Shell, and `public: Disabled` with a
 5. Sign the test users out of Cloud Shell: `rm -rf ~/.az-op ~/.az-dev`.
 
 ### 6.4 Keep
-The Day 8 account, its private endpoint and Private DNS zone, the `case-docs` container, both role assignments, the SAS policy, Shared Key **disabled** and the diagnostic setting. Later days rely on them, and Day 30 removes everything.
+The Day 8 account (and its private endpoint and zone, if you kept them), the `case-docs` container, both role assignments, the SAS policy, Shared Key **disabled** and the diagnostic setting. Later days rely on them, and Day 30 removes everything.
 
 ### 6.5 End-of-day cost check
 **Cost Management > Cost analysis**, group by **Resource**, last 7 days. Storage lines should be cents. Fill in the checkpoint block.
