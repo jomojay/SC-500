@@ -1,0 +1,14 @@
+# Day 16 NEGATIVE TEST - must be REJECTED by Pod Security Admission in namespace pathfinder.
+# Never apply this to a namespace without PSA enforce=restricted.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged
+  namespace: pathfinder
+spec:
+  containers:
+    - name: shell
+      image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+      command: ["sleep", "3600"]
+      securityContext:
+        privileged: true
