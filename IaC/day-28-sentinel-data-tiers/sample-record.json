@@ -1,0 +1,13 @@
+[
+  {
+    "TimeGenerated": "2026-12-06T10:00:00Z",
+    "Application": "pathfinder-web",
+    "EventType": "AuthFailure",
+    "Severity": "Medium",
+    "UserPrincipal": "test.user1@nces.example",
+    "ClientIp": "203.0.113.10",
+    "TargetResource": "/api/cases",
+    "Outcome": "Denied",
+    "Details": { "reason": "invalid token audience", "synthetic": true }
+  }
+]
