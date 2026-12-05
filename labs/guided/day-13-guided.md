@@ -166,7 +166,7 @@ The lab sends diagnostics "to the security workspace later used by Sentinel". Cr
 | | Operating system | **Linux** |
 | | Region | **Canada Central** |
 | | Linux plan | **Create new** > `asp-sc500-d13-free` |
-| | Pricing plan | **Free F1** (open "Explore pricing plans" if it is not listed) |
+| | Pricing plan | **Free F1** (open "Explore pricing plans" if it is not listed). A quota error here? See [Troubleshooting](#troubleshooting). |
 | Database | | none |
 | Deployment | Basic authentication | **Disable** |
 | Networking | Enable public access | **On** (F1 cannot use VNet integration or private endpoints) |
@@ -932,6 +932,7 @@ Use this as your checklist when you integrate WAF at work.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Create fails: *Operation cannot be completed without additional quota... Current Limit (F1 App Service instances): 0* | Free/trial subscriptions often start with an App Service quota of 0 in a region | **Quotas > App Service >** region **Canada Central > F1 instances > New quota request** (limit 10; also B1 = 1). It is usually auto-approved in minutes. Otherwise create the plan and app in **Canada East** (still in Canada); App Gateway reaches it over its public hostname, so nothing else changes. |
 | Key vault reference shows a red mark | Missing **Key Vault Secrets User**, the vault uses *access policies* instead of RBAC, or the firewall blocks the app's IPs | Check the secret's IAM, **Key Vault > Access configuration**, and the firewall IP list (1.5) |
 | `get-access-token` error AADSTS65001 / consent | Azure CLI is not pre-authorized on the API | Step 0.4.3 |
 | 401 even with a token | Audience or issuer mismatch (v1 token vs v2 issuer) | Step 0.4.4 (`requestedAccessTokenVersion: 2`); include both audiences in 1.6 |
