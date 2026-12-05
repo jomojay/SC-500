@@ -192,7 +192,7 @@ Select **Review + create > Create**.
 
 Select **Save > Continue**.
 
-Then go to **Monitoring > Health check**: **Enable**, path `/health`, then **Save**.
+**Monitoring > Health check** needs Basic (B1) or above, so it's unavailable on F1. Skip it. The App Gateway runs its own `/health` probe in step 5.3. On Basic+ you would enable it with path `/health`.
 
 ### 1.3 Deploy the stub API
 In Cloud Shell:
@@ -934,6 +934,7 @@ Use this as your checklist when you integrate WAF at work.
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Create fails: *Operation cannot be completed without additional quota... Current Limit (F1 App Service instances): 0* | Free/trial subscriptions often start with an App Service quota of 0 in a region | **Quotas > App Service >** region **Canada Central > F1 instances > New quota request** (limit 10; also B1 = 1). It is usually auto-approved in minutes. Otherwise create the plan and app in **Canada East** (still in Canada); App Gateway reaches it over its public hostname, so nothing else changes. |
+| `az webapp deploy` sits at *Starting the site...* for minutes | F1 cold start: the container image is pulled and started on shared compute (often 3–5 min the first time) | Wait, then `curl -s -m 60 https://$APP_HOST/health`. If it still fails, enable container logging (`az webapp log config --docker-container-logging filesystem`) and run `az webapp log tail`. Check that Startup Command = `node server.js` and that the zip holds files, not a folder. |
 | Key vault reference shows a red mark | Missing **Key Vault Secrets User**, the vault uses *access policies* instead of RBAC, or the firewall blocks the app's IPs | Check the secret's IAM, **Key Vault > Access configuration**, and the firewall IP list (1.5) |
 | `get-access-token` error AADSTS65001 / consent | Azure CLI is not pre-authorized on the API | Step 0.4.3 |
 | 401 even with a token | Audience or issuer mismatch (v1 token vs v2 issuer) | Step 0.4.4 (`requestedAccessTokenVersion: 2`); include both audiences in 1.6 |

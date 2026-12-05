@@ -51,7 +51,6 @@ resource site 'Microsoft.Web/sites@2024-04-01' = {
       ftpsState: 'Disabled'
       http20Enabled: true
       remoteDebuggingEnabled: false
-      healthCheckPath: '/health'
       ipSecurityRestrictionsDefaultAction: lockToAppGw ? 'Deny' : 'Allow'
       ipSecurityRestrictions: lockToAppGw
         ? [
