@@ -71,7 +71,7 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) ([guided walkthrough](labs/guided/day-21-guided.md)) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
 | 22 | [Content filters, Prompt Shields, and groundedness](labs/day-22-ai-guardrails.md) ([guided walkthrough](labs/guided/day-22-guided.md)) | Prevent direct and indirect prompt attacks | Hands-on |
 | 23 | [Foundry evaluations](labs/day-23-foundry-evaluations.md) ([guided walkthrough](labs/guided/day-23-guided.md)) | Quality and risk/safety evaluation evidence | Hands-on |
-| 24 | [AI Red Teaming Agent](labs/day-24-ai-red-teaming.md) | Automated adversarial scan and remediation backlog | Hands-on + preview |
+| 24 | [AI Red Teaming Agent](labs/day-24-ai-red-teaming.md) ([guided walkthrough](labs/guided/day-24-guided.md)) | Automated adversarial scan and remediation backlog | Hands-on + preview |
 | 25 | [AI Gateway with API Management](labs/day-25-ai-gateway.md) | Central auth, quota, token limiting, logging, and backend policy | Hands-on + preview |
 | 26 | [Defender for AI Services and AI security dashboard](labs/day-26-defender-ai-dashboard.md) | AI posture, attack paths, alerts, and workload protection | Trial |
 | 27 | [Purview DSPM, Copilot Studio, and Entra Agent ID](labs/day-27-m365-ai-administration.md) | Data overexposure and agent identity governance | Trial-dependent/simulation |
