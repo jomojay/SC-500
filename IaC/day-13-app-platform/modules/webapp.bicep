@@ -11,6 +11,8 @@ param secretName string
 param workspaceResourceId string
 @description('When set, only this subnet (the App Gateway subnet) may reach the app.')
 param appGwSubnetId string = ''
+@description('App Gateway public IP. Also allowed, because service endpoints may not apply when the app is in another region than the gateway.')
+param appGwPublicIp string = ''
 
 var lockToAppGw = !empty(appGwSubnetId)
 
@@ -58,6 +60,12 @@ resource site 'Microsoft.Web/sites@2024-04-01' = {
               action: 'Allow'
               priority: 100
               vnetSubnetResourceId: appGwSubnetId
+            }
+            {
+              name: 'allow-appgw-public-ip'
+              action: 'Allow'
+              priority: 110
+              ipAddress: '${appGwPublicIp}/32'
             }
           ]
         : []

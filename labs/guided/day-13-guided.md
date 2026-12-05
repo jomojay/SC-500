@@ -164,7 +164,7 @@ The lab sends diagnostics "to the security workspace later used by Sentinel". Cr
 | | Publish | **Code** |
 | | Runtime stack | **Node 22 LTS** |
 | | Operating system | **Linux** |
-| | Region | **Canada Central** |
+| | Region | **Canada Central**. If you get a quota error, use **Canada East** (see [Troubleshooting](#troubleshooting)). Everything else in the guide stays the same. |
 | | Linux plan | **Create new** > `asp-sc500-d13-free` |
 | | Pricing plan | **Free F1** (open "Explore pricing plans" if it is not listed). A quota error here? See [Troubleshooting](#troubleshooting). |
 | Database | | none |
@@ -641,6 +641,7 @@ Check **Monitoring > Backend health**: status should be **Healthy**.
 ### 5.5 Lock the backend so the WAF cannot be bypassed
 **Web App > Settings > Networking > Public network access > Enabled from select virtual networks and IP addresses**
 - **Main site:** Unmatched rule action **Deny**. **+ Add:** name `allow-appgw-subnet`, Action **Allow**, Priority **100**, Type **Virtual Network**, VNet `vnet-app`, Subnet `snet-appgw`. **Add rule.**
+- **+ Add** a second rule: name `allow-appgw-public-ip`, Action **Allow**, Priority **110**, Type **IPv4**, IP address block `<AGW public IP>/32`. **Add rule.** *(Needed if your Web App is in Canada East: a Canada Central subnet's service endpoint may not cover a Canada East app, and then the gateway arrives from its public IP instead. It's harmless when both are in the same region.)*
 - **Advanced tool site:** untick **Use main site rules**. Leave unmatched action **Allow** so that `az webapp deploy` still works. Kudu basic auth is off anyway.
 - **Save**
 
@@ -851,7 +852,7 @@ modules/containerapp.bicep ACR (admin off) + UAMI AcrPull + consumption environm
 src/webapp, src/function   the same code used in the portal lab
 ```
 
-It deploys into a **separate resource group** so it never overwrites your portal build, and teardown is a single command.
+It deploys into a **separate resource group** so it never overwrites your portal build, and teardown is a single command. The Web App goes to `appServiceLocation` (default **canadaeast**, because of the free-credit App Service quota). Everything else uses `location` (canadacentral).
 
 ### 9.1 Validate (free)
 ```bash
