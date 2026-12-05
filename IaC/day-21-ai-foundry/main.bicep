@@ -47,6 +47,11 @@ param accountOwnerPrincipalId string = ''
 @description('Role definition GUID of "Foundry Account Owner". Get it with: az role definition list --name "Foundry Account Owner" --query [0].name -o tsv')
 param accountOwnerRoleId string = ''
 
+@description('Day 22: create gr-case-agent-restricted and attach it to the deployment (agents inherit it). Free.')
+param applyGuardrail bool = true
+
+param guardrailName string = 'gr-case-agent-restricted'
+
 var tags = {
   project: 'sc500'
   days: '21-26'
@@ -80,6 +85,8 @@ module foundry 'modules/foundry.bicep' = {
     projectManagerRoleId: projectManagerRoleId
     accountOwnerPrincipalId: accountOwnerPrincipalId
     accountOwnerRoleId: accountOwnerRoleId
+    applyGuardrail: applyGuardrail
+    guardrailName: guardrailName
   }
 }
 
@@ -88,3 +95,4 @@ output accountName string = foundry.outputs.accountName
 output projectEndpoint string = foundry.outputs.projectEndpoint
 output openAiEndpoint string = foundry.outputs.openAiEndpoint
 output modelDeployment string = foundry.outputs.modelDeployment
+output guardrail string = foundry.outputs.guardrail

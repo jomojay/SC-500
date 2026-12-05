@@ -14,3 +14,6 @@ param accountOwnerRoleId = ''
 param modelName = 'gpt-4.1-mini'
 param modelVersion = '2025-04-14'
 param modelCapacityK = 10
+
+// Day 22: custom guardrail on the deployment (free)
+param applyGuardrail = true

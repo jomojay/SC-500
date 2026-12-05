@@ -14,6 +14,8 @@ param projectManagerPrincipalId string
 param projectManagerRoleId string
 param accountOwnerPrincipalId string
 param accountOwnerRoleId string
+param applyGuardrail bool
+param guardrailName string
 
 // "Foundry User" (formerly Azure AI User). Role IDs did not change with the 2026 rename.
 var foundryUserRoleId = '53ca6127-db72-4b80-b1b0-d745d6d5456d'
@@ -54,6 +56,67 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
   }
 }
 
+// Day 22: custom guardrail (content filter policy). Free. PII, groundedness and task adherence
+// controls are configured in the Foundry portal (no stable ARM filter names for them yet).
+var harmCategories = [
+  'Hate'
+  'Sexual'
+  'Violence'
+  'Selfharm'
+]
+var harmFilters = flatten(map(harmCategories, c => [
+  {
+    name: c
+    enabled: true
+    blocking: true
+    severityThreshold: 'Medium' // blocks Medium and High. Day 22 tunes Violence from Low back to Medium.
+    source: 'Prompt'
+  }
+  {
+    name: c
+    enabled: true
+    blocking: true
+    severityThreshold: 'Medium'
+    source: 'Completion'
+  }
+]))
+var shieldFilters = [
+  {
+    name: 'Jailbreak' // Prompt Shields: user prompt attack
+    enabled: true
+    blocking: true
+    source: 'Prompt'
+  }
+  {
+    name: 'Indirect Attack' // Prompt Shields: attacks hidden in <documents> content
+    enabled: true
+    blocking: true
+    source: 'Prompt'
+  }
+  {
+    name: 'Protected Material Text'
+    enabled: true
+    blocking: true
+    source: 'Completion'
+  }
+  {
+    name: 'Protected Material Code'
+    enabled: true
+    blocking: false // annotate only
+    source: 'Completion'
+  }
+]
+
+resource guardrail 'Microsoft.CognitiveServices/accounts/raiPolicies@2025-06-01' = if (applyGuardrail) {
+  parent: account
+  name: guardrailName
+  properties: {
+    basePolicyName: 'Microsoft.DefaultV2'
+    mode: 'Default'
+    contentFilters: concat(harmFilters, shieldFilters)
+  }
+}
+
 resource deployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
   parent: account
   name: modelDeploymentName
@@ -68,7 +131,7 @@ resource deployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01
       version: modelVersion
     }
     versionUpgradeOption: 'NoAutoUpgrade'
-    raiPolicyName: 'Microsoft.DefaultV2'
+    raiPolicyName: applyGuardrail ? guardrail.name : 'Microsoft.DefaultV2'
   }
 }
 
@@ -132,3 +195,4 @@ output accountPrincipalId string = account.identity.principalId
 output projectEndpoint string = 'https://${accountName}.services.ai.azure.com/api/projects/${projectName}'
 output openAiEndpoint string = 'https://${accountName}.openai.azure.com'
 output modelDeployment string = deployment.name
+output guardrail string = applyGuardrail ? guardrailName : 'Microsoft.DefaultV2'
