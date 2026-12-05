@@ -7,7 +7,7 @@ set -euo pipefail
 ENDPOINT="${1:?logs ingestion endpoint}"
 DCR_ID="${2:?DCR immutable ID}"
 STREAM="${3:-Custom-AppSecEvents_CL}"
-FOUNDRY="${CAPSTONE_FOUNDRY_HOST:-aif-sc500-pathfinder.openai.azure.com}"
+FOUNDRY="${CAPSTONE_FOUNDRY_HOST:-aif-sc500-case.openai.azure.com}"
 APIM="${CAPSTONE_APIM_HOST:-apim-sc500-gw.azure-api.net}"
 
 ts() { date -u -d "-$1 minutes" +%Y-%m-%dT%H:%M:%SZ; }
