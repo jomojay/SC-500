@@ -76,7 +76,7 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 26 | [Defender for AI Services and AI security dashboard](labs/day-26-defender-ai-dashboard.md) | AI posture, attack paths, alerts, and workload protection | Trial |
 | 27 | [Purview DSPM, Copilot Studio, and Entra Agent ID](labs/day-27-m365-ai-administration.md) ([guided walkthrough](labs/guided/day-27-guided.md)) | Data overexposure and agent identity governance | Trial-dependent/simulation |
 | 28 | [Sentinel onboarding, connectors, and data tiers](labs/day-28-sentinel-data-tiers.md) ([guided walkthrough](labs/guided/day-28-guided.md)) | Analytics vs data lake retention and custom ingestion | Hands-on |
-| 29 | [Sentinel detections and automation](labs/day-29-sentinel-detections.md) | Content Hub, KQL, analytics, Syslog/CEF/WEF, playbook | Hands-on + simulation |
+| 29 | [Sentinel detections and automation](labs/day-29-sentinel-detections.md) ([guided walkthrough](labs/guided/day-29-guided.md)) | Content Hub, KQL, analytics, Syslog/CEF/WEF, playbook | Hands-on + simulation |
 | 30 | [Security Copilot capstone and teardown](labs/day-30-capstone-teardown.md) | End-to-end incident, Copilot administration, evidence, zero-cost exit | Optional paid hour + simulation |
 
 ## Repository map
