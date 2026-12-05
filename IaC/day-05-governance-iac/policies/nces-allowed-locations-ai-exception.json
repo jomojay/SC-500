@@ -1,0 +1,30 @@
+{
+  "displayName": "NCES - Allowed locations (Canada, East US 2 for synthetic AI only)",
+  "description": "Resources must be in Canada Central or Canada East. East US 2 is allowed only when the resource carries data-classification=synthetic-only.",
+  "mode": "Indexed",
+  "metadata": { "category": "General", "version": "1.0.0" },
+  "parameters": {
+    "allowedLocations": { "type": "Array", "defaultValue": [ "canadacentral", "canadaeast" ], "metadata": { "displayName": "Allowed locations", "strongType": "location" } },
+    "syntheticAiLocations": { "type": "Array", "defaultValue": [ "eastus2" ], "metadata": { "displayName": "Locations allowed for synthetic AI data", "strongType": "location" } },
+    "syntheticTagName": { "type": "String", "defaultValue": "data-classification", "metadata": { "displayName": "Synthetic data tag name" } },
+    "syntheticTagValue": { "type": "String", "defaultValue": "synthetic-only", "metadata": { "displayName": "Synthetic data tag value" } },
+    "effect": { "type": "String", "defaultValue": "Audit", "allowedValues": [ "Audit", "Deny", "Disabled" ], "metadata": { "displayName": "Effect" } }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "location", "notIn": "[parameters('allowedLocations')]" },
+        { "field": "location", "notEquals": "global" },
+        {
+          "not": {
+            "allOf": [
+              { "field": "location", "in": "[parameters('syntheticAiLocations')]" },
+              { "field": "[concat('tags[', parameters('syntheticTagName'), ']')]", "equals": "[parameters('syntheticTagValue')]" }
+            ]
+          }
+        }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

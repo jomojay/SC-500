@@ -1,0 +1,22 @@
+{
+  "displayName": "NCES - Required tags on resources",
+  "description": "Audits (or denies) resources that are missing any of the three NCES ownership tags.",
+  "mode": "Indexed",
+  "metadata": { "category": "Tags", "version": "1.0.0" },
+  "parameters": {
+    "tagName1": { "type": "String", "defaultValue": "project", "metadata": { "displayName": "Tag 1" } },
+    "tagName2": { "type": "String", "defaultValue": "owner", "metadata": { "displayName": "Tag 2" } },
+    "tagName3": { "type": "String", "defaultValue": "environment", "metadata": { "displayName": "Tag 3" } },
+    "effect": { "type": "String", "defaultValue": "Audit", "allowedValues": [ "Audit", "Deny", "Disabled" ], "metadata": { "displayName": "Effect" } }
+  },
+  "policyRule": {
+    "if": {
+      "anyOf": [
+        { "field": "[concat('tags[', parameters('tagName1'), ']')]", "exists": "false" },
+        { "field": "[concat('tags[', parameters('tagName2'), ']')]", "exists": "false" },
+        { "field": "[concat('tags[', parameters('tagName3'), ']')]", "exists": "false" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
