@@ -56,9 +56,9 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 06 | [Hub-spoke network foundation](labs/day-06-network-foundation.md) | Segmented virtual networks and flow design | Hands-on |
 | 07 | [NSGs, ASGs, and Network Watcher](labs/day-07-nsg-asg-network-watcher.md) | Effective rules and reachability diagnostics | Hands-on |
 | 08 | [Private endpoints and Private DNS](labs/day-08-private-endpoints-dns.md) | Private Storage access with correct DNS resolution | Hands-on |
-| 09 | [Storage authorization and Entra Kerberos](labs/day-09-storage-auth-kerberos.md) | RBAC, SAS, shared-key denial, Azure Files identity | Hands-on + preview |
-| 10 | [Key Vault lifecycle and workload identity](labs/day-10-key-vault.md) | Keys, secrets, certificates, rotation, firewall, managed identity | Hands-on |
-| 11 | [Azure SQL security](labs/day-11-sql-security.md) | Entra admin, auditing, TDE, Always Encrypted design, Defender | Hands-on |
+| 09 | [Storage authorization and Entra Kerberos](labs/day-09-storage-auth-kerberos.md) ([guided walkthrough](labs/guided/day-09-guided.md)) | RBAC, SAS, shared-key denial, Azure Files identity | Hands-on + preview |
+| 10 | [Key Vault lifecycle and workload identity](labs/day-10-key-vault.md) ([guided walkthrough](labs/guided/day-10-guided.md)) | Keys, secrets, certificates, rotation, firewall, managed identity | Hands-on |
+| 11 | [Azure SQL security](labs/day-11-sql-security.md) ([guided walkthrough](labs/guided/day-11-guided.md)) | Entra admin, auditing, TDE, Always Encrypted design, Defender | Hands-on |
 | 12 | [Enterprise network controls](labs/day-12-enterprise-network-controls.md) | Firewall, VPN, Virtual WAN, VNet Manager, Private Link comparison | Cost-burst + simulation |
 | 13 | [Secure application platform services](labs/day-13-app-platform.md) ([guided walkthrough](labs/guided/day-13-guided.md)) | App Service/Functions/Logic Apps authentication and networking, WAF | Hands-on + WAF cost-burst |
 | 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) ([guided walkthrough](labs/guided/day-14-guided.md)) | Trusted launch VM with controlled administrative access | Cost-burst |
