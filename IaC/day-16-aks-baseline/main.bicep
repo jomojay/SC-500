@@ -41,6 +41,9 @@ param enableKeyVaultCsi bool = true
 @description('Day 18: enable the Defender sensor. Requires the Defender for Containers plan and a workspace ID.')
 param enableDefenderSensor bool = false
 
+@description('Day 18: enable the Azure Policy add-on (Gatekeeper) so Defender can assess Kubernetes data-plane hardening.')
+param enableAzurePolicy bool = false
+
 @description('Log Analytics workspace resource ID for the Defender sensor (law-sc500-sec-cc). Only used when enableDefenderSensor = true.')
 param defenderWorkspaceResourceId string = ''
 
@@ -97,6 +100,7 @@ module aks 'modules/aks.bicep' = {
     apiServerAuthorizedIpRanges: apiServerAuthorizedIpRanges
     enableKeyVaultCsi: enableKeyVaultCsi
     enableDefenderSensor: enableDefenderSensor
+    enableAzurePolicy: enableAzurePolicy
     defenderWorkspaceResourceId: defenderWorkspaceResourceId
   }
 }

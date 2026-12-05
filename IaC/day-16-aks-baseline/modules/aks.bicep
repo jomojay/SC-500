@@ -16,6 +16,7 @@ param clusterAdminPrincipalType string
 param apiServerAuthorizedIpRanges array
 param enableKeyVaultCsi bool
 param enableDefenderSensor bool
+param enableAzurePolicy bool
 param defenderWorkspaceResourceId string
 
 // Built-in role definition IDs
@@ -128,6 +129,9 @@ resource aks 'Microsoft.ContainerService/managedClusters@2024-09-01' = {
       outboundType: 'loadBalancer'
     }
     addonProfiles: {
+      azurepolicy: {
+        enabled: enableAzurePolicy
+      }
       azureKeyvaultSecretsProvider: {
         enabled: enableKeyVaultCsi
         config: enableKeyVaultCsi ? {

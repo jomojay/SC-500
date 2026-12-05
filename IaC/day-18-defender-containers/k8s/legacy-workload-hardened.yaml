@@ -1,0 +1,43 @@
+# Day 18 - remediated version of legacy-batch: namespace enforces PSA restricted and the pod
+# runs non-root, no privilege escalation, all capabilities dropped, read-only root filesystem,
+# resource limits, and no service account token.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: legacy
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy-batch
+  namespace: legacy
+  labels: { app: legacy-batch }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: legacy-batch }
+  template:
+    metadata:
+      labels: { app: legacy-batch }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: batch
+          image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+          command: ["sh", "-c", "while true; do sleep 3600; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 50m, memory: 32Mi }

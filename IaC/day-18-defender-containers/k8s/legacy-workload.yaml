@@ -1,0 +1,27 @@
+# Day 18 - a deliberately weak "legacy" workload so Defender has posture findings to show today.
+# No PSA label on the namespace, runs as root, no resource limits, writable root filesystem,
+# service account token auto-mounted. NOT privileged and NOT exposed: it only sleeps.
+# Remediation (guide 6.2): label the namespace restricted and replace this with a hardened spec.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: legacy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy-batch
+  namespace: legacy
+  labels: { app: legacy-batch }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: legacy-batch }
+  template:
+    metadata:
+      labels: { app: legacy-batch }
+    spec:
+      containers:
+        - name: batch
+          image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+          command: ["sh", "-c", "while true; do sleep 3600; done"]
