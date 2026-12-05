@@ -61,19 +61,19 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 11 | [Azure SQL security](labs/day-11-sql-security.md) | Entra admin, auditing, TDE, Always Encrypted design, Defender | Hands-on |
 | 12 | [Enterprise network controls](labs/day-12-enterprise-network-controls.md) | Firewall, VPN, Virtual WAN, VNet Manager, Private Link comparison | Cost-burst + simulation |
 | 13 | [Secure application platform services](labs/day-13-app-platform.md) ([guided walkthrough](labs/guided/day-13-guided.md)) | App Service/Functions/Logic Apps authentication and networking, WAF | Hands-on + WAF cost-burst |
-| 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) | Trusted launch VM with controlled administrative access | Cost-burst |
-| 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) | Server protection and hybrid-control decisions | Hands-on + simulation |
-| 16 | [ACR and AKS security baseline](labs/day-16-aks-acr-baseline.md) | Private images, Kubernetes RBAC, network and policy baseline | Cost-burst |
-| 17 | [AKS workload identity and Key Vault CSI](labs/day-17-aks-key-vault-csi.md) | Pod access to Key Vault without embedded credentials | Cost-burst |
-| 18 | [Defender for Containers](labs/day-18-defender-containers.md) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
-| 19 | [Defender CSPM and regulatory compliance](labs/day-19-defender-cspm.md) | Attack paths, agentless scanning, secret findings, standards | Trial |
-| 20 | [Defender workload protection plans](labs/day-20-defender-workload-plans.md) | Storage, Key Vault, SQL, Resource Manager, DNS, and AI protection | Trial + metered add-on |
-| 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) ([guided walkthrough](labs/guided/day-21-guided.md)) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
-| 22 | [Content filters, Prompt Shields, and groundedness](labs/day-22-ai-guardrails.md) ([guided walkthrough](labs/guided/day-22-guided.md)) | Prevent direct and indirect prompt attacks | Hands-on |
-| 23 | [Foundry evaluations](labs/day-23-foundry-evaluations.md) ([guided walkthrough](labs/guided/day-23-guided.md)) | Quality and risk/safety evaluation evidence | Hands-on |
-| 24 | [AI Red Teaming Agent](labs/day-24-ai-red-teaming.md) ([guided walkthrough](labs/guided/day-24-guided.md)) | Automated adversarial scan and remediation backlog | Hands-on + preview |
-| 25 | [AI Gateway with API Management](labs/day-25-ai-gateway.md) ([guided walkthrough](labs/guided/day-25-guided.md)) | Central auth, quota, token limiting, logging, and backend policy | Hands-on + preview |
-| 26 | [Defender for AI Services and AI security dashboard](labs/day-26-defender-ai-dashboard.md) ([guided walkthrough](labs/guided/day-26-guided.md)) | AI posture, attack paths, alerts, and workload protection | Trial |
+| 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) ([guided walkthrough](labs/guided/day-14-guided.md)) | Trusted launch VM with controlled administrative access | Cost-burst |
+| 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) ([guided walkthrough](labs/guided/day-15-guided.md)) | Server protection and hybrid-control decisions | Hands-on + simulation |
+| 16 | [ACR and AKS security baseline](labs/day-16-aks-acr-baseline.md) ([guided walkthrough](labs/guided/day-16-guided.md)) | Private images, Kubernetes RBAC, network and policy baseline | Cost-burst |
+| 17 | [AKS workload identity and Key Vault CSI](labs/day-17-aks-key-vault-csi.md) ([guided walkthrough](labs/guided/day-17-guided.md)) | Pod access to Key Vault without embedded credentials | Cost-burst |
+| 18 | [Defender for Containers](labs/day-18-defender-containers.md) ([guided walkthrough](labs/guided/day-18-guided.md)) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
+| 19 | [Defender CSPM and regulatory compliance](labs/day-19-defender-cspm.md) ([guided walkthrough](labs/guided/day-19-guided.md)) | Attack paths, agentless scanning, secret findings, standards | Trial |
+| 20 | [Defender workload protection plans](labs/day-20-defender-workload-plans.md) ([guided walkthrough](labs/guided/day-20-guided.md)) | Storage, Key Vault, SQL, Resource Manager, DNS, and AI protection | Trial + metered add-on |
+| 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
+| 22 | [Content filters, Prompt Shields, and groundedness](labs/day-22-ai-guardrails.md) | Prevent direct and indirect prompt attacks | Hands-on |
+| 23 | [Foundry evaluations](labs/day-23-foundry-evaluations.md) | Quality and risk/safety evaluation evidence | Hands-on |
+| 24 | [AI Red Teaming Agent](labs/day-24-ai-red-teaming.md) | Automated adversarial scan and remediation backlog | Hands-on + preview |
+| 25 | [AI Gateway with API Management](labs/day-25-ai-gateway.md) | Central auth, quota, token limiting, logging, and backend policy | Hands-on + preview |
+| 26 | [Defender for AI Services and AI security dashboard](labs/day-26-defender-ai-dashboard.md) | AI posture, attack paths, alerts, and workload protection | Trial |
 | 27 | [Purview DSPM, Copilot Studio, and Entra Agent ID](labs/day-27-m365-ai-administration.md) | Data overexposure and agent identity governance | Trial-dependent/simulation |
 | 28 | [Sentinel onboarding, connectors, and data tiers](labs/day-28-sentinel-data-tiers.md) | Analytics vs data lake retention and custom ingestion | Hands-on |
 | 29 | [Sentinel detections and automation](labs/day-29-sentinel-detections.md) | Content Hub, KQL, analytics, Syslog/CEF/WEF, playbook | Hands-on + simulation |

@@ -1,0 +1,46 @@
+# Day 17 NEGATIVE TEST - a service account that claims the same managed identity (same client-id
+# annotation) but has NO federated credential. Entra must refuse the token exchange (AADSTS70021,
+# "No matching federated identity record found"), so the pod never gets the secret.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: impostor
+  namespace: pathfinder
+  annotations:
+    azure.workload.identity/client-id: "${UAMI_CLIENT_ID}"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: impostor
+  namespace: pathfinder
+  labels:
+    app: impostor
+    azure.workload.identity/use: "true"
+spec:
+  serviceAccountName: impostor
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: shell
+      image: ${ACR}.azurecr.io/pathfinder/frontend:v1
+      command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: ["ALL"] }
+      resources:
+        limits: { cpu: 50m, memory: 32Mi }
+      volumeMounts:
+        - name: kv-secrets
+          mountPath: /mnt/secrets-store
+          readOnly: true
+  volumes:
+    - name: kv-secrets
+      csi:
+        driver: secrets-store.csi.k8s.io
+        readOnly: true
+        volumeAttributes:
+          secretProviderClass: pathfinder-kv

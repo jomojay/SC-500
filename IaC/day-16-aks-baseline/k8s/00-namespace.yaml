@@ -1,0 +1,13 @@
+# Day 16 - application namespace with Pod Security Admission "restricted" enforced.
+# enforce = reject non-compliant pods; warn = show a warning to kubectl users; audit = write to audit log.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pathfinder
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
