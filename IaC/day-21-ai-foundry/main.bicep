@@ -52,6 +52,18 @@ param applyGuardrail bool = true
 
 param guardrailName string = 'gr-case-agent-restricted'
 
+@description('Day 25: deploy APIM Basic v2 AI gateway. COSTS ~USD 0.21/hour. Set true only inside the timed window, then delete.')
+param deployApim bool = false
+
+@description('Day 25: publisher email for APIM (required by the service).')
+param apimPublisherEmail string = ''
+
+@description('Day 25: client ID of Pathfinder-Case-API (Day 4); the gateway accepts only tokens for this API with scope Case.Read.')
+param apiClientId string = ''
+
+@description('Day 25: add the llm-content-safety block. Set true on a second deployment, after giving the content-safety backend managed-identity credentials in the portal.')
+param enableContentSafetyPolicy bool = false
+
 var tags = {
   project: 'sc500'
   days: '21-26'
@@ -90,9 +102,28 @@ module foundry 'modules/foundry.bicep' = {
   }
 }
 
+module apim 'modules/apim.bicep' = if (deployApim) {
+  scope: rg
+  name: 'd25-apim'
+  params: {
+    location: location
+    tags: union(tags, { lifetime: 'delete-same-session' })
+    apimName: 'apim-sc500-ai-${suffix}'
+    publisherEmail: apimPublisherEmail
+    foundryAccountName: foundry.outputs.accountName
+    modelDeploymentName: foundry.outputs.modelDeployment
+    tenantId: tenant().tenantId
+    apiClientId: apiClientId
+    workspaceResourceId: workspaceResourceId
+    contentSafetyName: 'cs-sc500-ai-${suffix}'
+    enableContentSafetyPolicy: enableContentSafetyPolicy
+  }
+}
+
 output resourceGroup string = rg.name
 output accountName string = foundry.outputs.accountName
 output projectEndpoint string = foundry.outputs.projectEndpoint
 output openAiEndpoint string = foundry.outputs.openAiEndpoint
 output modelDeployment string = foundry.outputs.modelDeployment
 output guardrail string = foundry.outputs.guardrail
+output apimChatUrl string = deployApim ? apim!.outputs.chatUrl : ''

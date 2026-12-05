@@ -1,0 +1,50 @@
+<!-- SC-500 Day 25: AI gateway policy for the Foundry chat completions API (API scope).
+     Placeholders replaced by Bicep (or by hand in the portal): __TENANT_ID__, __API_CLIENT_ID__, __BACKEND_ID__, __CS_BACKEND_ID__ -->
+<policies>
+  <inbound>
+    <base />
+    <!-- 1. Identity: only Entra tokens for Pathfinder-Case-API with the Case.Read scope -->
+    <validate-azure-ad-token tenant-id="__TENANT_ID__" header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized. An Entra access token for Pathfinder-Case-API is required.">
+      <audiences>
+        <audience>api://__API_CLIENT_ID__</audience>
+        <audience>__API_CLIENT_ID__</audience>
+      </audiences>
+      <required-claims>
+        <claim name="scp" match="any" separator=" ">
+          <value>Case.Read</value>
+        </claim>
+      </required-claims>
+    </validate-azure-ad-token>
+    <!-- 2. Size: prompts above 16 KB are rejected before any token is spent -->
+    <validate-content unspecified-content-type-action="ignore" max-size="16384" size-exceeded-action="prevent" errors-variable-name="bodyErrors" />
+    <!-- 3. Callers cannot pick a weaker guardrail or smuggle a key -->
+    <set-header name="x-policy-id" exists-action="delete" />
+    <set-header name="api-key" exists-action="delete" />
+    <!-- 4. Token rate limit (429) and hourly token quota (403), per caller (token subject) -->
+    <llm-token-limit counter-key="@(context.Request.Headers.GetValueOrDefault(&quot;Authorization&quot;,&quot;&quot;).AsJwt()?.Subject ?? &quot;anonymous&quot;)" tokens-per-minute="400" token-quota="1500" token-quota-period="Hourly" estimate-prompt-tokens="true" remaining-tokens-header-name="x-remaining-tokens" remaining-quota-tokens-header-name="x-remaining-quota-tokens" tokens-consumed-header-name="x-tokens-consumed" />
+    <!-- CS-BEGIN -->
+    <!-- 5. Azure AI Content Safety on the prompt (harm categories + Prompt Shields) before it reaches the model -->
+    <llm-content-safety backend-id="__CS_BACKEND_ID__" shield-prompt="true">
+      <categories output-type="FourSeverityLevels">
+        <category name="Hate" threshold="4" />
+        <category name="Violence" threshold="4" />
+        <category name="Sexual" threshold="4" />
+        <category name="SelfHarm" threshold="4" />
+      </categories>
+    </llm-content-safety>
+    <!-- CS-END -->
+    <!-- 6. Backend identity: APIM's managed identity, no keys anywhere -->
+    <set-backend-service backend-id="__BACKEND_ID__" />
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="x-ms-region" exists-action="delete" />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

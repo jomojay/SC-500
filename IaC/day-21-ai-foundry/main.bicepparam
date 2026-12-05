@@ -17,3 +17,9 @@ param modelCapacityK = 10
 
 // Day 22: custom guardrail on the deployment (free)
 param applyGuardrail = true
+
+// Day 25: APIM Basic v2 AI gateway (~USD 0.21/hour). Keep false except inside the timed window.
+param deployApim = false
+param apimPublisherEmail = '<your email>'
+param apiClientId = '<Pathfinder-Case-API application (client) ID>'
+param enableContentSafetyPolicy = false
