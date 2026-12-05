@@ -48,9 +48,9 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 
 | Day | Lab | Primary outcome | Mode |
 |---:|---|---|---|
-| 01 | [Subscription safety and landing zone](labs/day-01-subscription-safety.md) | Budget, providers, naming, resource groups, evidence baseline | Hands-on |
-| 02 | [Entra identity foundation](labs/day-02-entra-foundation.md) | Users, groups, authentication methods, break-glass design | Hands-on + trial |
-| 03 | [PIM, RBAC, and custom roles](labs/day-03-pim-rbac.md) | Eligible admin access and least-privilege Azure roles | Trial-dependent |
+| 01 | [Subscription safety and landing zone](labs/day-01-subscription-safety.md) ([guided walkthrough](labs/guided/day-01-guided.md)) | Budget, providers, naming, resource groups, evidence baseline | Hands-on |
+| 02 | [Entra identity foundation](labs/day-02-entra-foundation.md) ([guided walkthrough](labs/guided/day-02-guided.md)) | Users, groups, authentication methods, break-glass design | Hands-on + trial |
+| 03 | [PIM, RBAC, and custom roles](labs/day-03-pim-rbac.md) ([guided walkthrough](labs/guided/day-03-guided.md)) | Eligible admin access and least-privilege Azure roles | Trial-dependent |
 | 04 | [Conditional Access, apps, and consent](labs/day-04-conditional-access-apps.md) | MFA/passwordless policy, app registration, consent governance | Trial-dependent |
 | 05 | [Policy, compliance, backup, and IaC](labs/day-05-governance-iac.md) | Policy initiative, remediation, locks, backup controls, Bicep | Hands-on |
 | 06 | [Hub-spoke network foundation](labs/day-06-network-foundation.md) | Segmented virtual networks and flow design | Hands-on |
