@@ -60,7 +60,7 @@ Security Copilot is not evidence by itself. Validate generated claims and querie
 5. Delete Security Copilot capacity/workspaces if created.
 6. If Sentinel data lake was onboarded, submit the documented Defender support request to offboard. Record the case. Delete Sentinel/workspace only after understanding that dependency.
 7. Delete APIM AI Gateway, model deployments, Foundry/AML resources, agent identities/blueprints, and any Purview PAYG link.
-8. Run [`teardown.sh`](../scripts/teardown.sh) after setting the exact confirmation string.
+8. Run [`teardown.sh`](../scripts/teardown.sh) after setting the exact confirmation string. The guided lab adds [`day-30-final-teardown.sh`](../scripts/day-30-final-teardown.sh), which discovers every `rg-sc500-*` group (including Bicep replay groups) and has plan/execute/verify modes.
 9. Verify no VM, disk, snapshot, public IP, NIC, gateway, Firewall, Bastion, AKS node, ACR, private endpoint, SQL database, APIM, model deployment, Log Analytics workspace, or orphaned identity remains.
 10. Review Cost Management by service and resource group. Save proof and recheck after cost data catches up.
 
