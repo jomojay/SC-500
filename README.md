@@ -61,9 +61,9 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 11 | [Azure SQL security](labs/day-11-sql-security.md) | Entra admin, auditing, TDE, Always Encrypted design, Defender | Hands-on |
 | 12 | [Enterprise network controls](labs/day-12-enterprise-network-controls.md) | Firewall, VPN, Virtual WAN, VNet Manager, Private Link comparison | Cost-burst + simulation |
 | 13 | [Secure application platform services](labs/day-13-app-platform.md) ([guided walkthrough](labs/guided/day-13-guided.md)) | App Service/Functions/Logic Apps authentication and networking, WAF | Hands-on + WAF cost-burst |
-| 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) | Trusted launch VM with controlled administrative access | Cost-burst |
-| 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) | Server protection and hybrid-control decisions | Hands-on + simulation |
-| 16 | [ACR and AKS security baseline](labs/day-16-aks-acr-baseline.md) ([guided walkthrough](labs/guided/day-16-guided.md)) | Private images, Kubernetes RBAC, network and policy baseline | Cost-burst |
+| 14 | [Secure VM, Bastion, encryption, and JIT](labs/day-14-secure-vm.md) ([guided walkthrough](labs/guided/day-14-guided.md)) | Trusted launch VM with controlled administrative access | Cost-burst |
+| 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) ([guided walkthrough](labs/guided/day-15-guided.md)) | Server protection and hybrid-control decisions | Hands-on + simulation |
+| 16 | [ACR and AKS security baseline](labs/day-16-aks-acr-baseline.md) | Private images, Kubernetes RBAC, network and policy baseline | Cost-burst |
 | 17 | [AKS workload identity and Key Vault CSI](labs/day-17-aks-key-vault-csi.md) | Pod access to Key Vault without embedded credentials | Cost-burst |
 | 18 | [Defender for Containers](labs/day-18-defender-containers.md) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
 | 19 | [Defender CSPM and regulatory compliance](labs/day-19-defender-cspm.md) | Attack paths, agentless scanning, secret findings, standards | Trial |
