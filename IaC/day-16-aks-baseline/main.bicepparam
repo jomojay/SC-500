@@ -13,4 +13,5 @@ param enableKeyVaultCsi = true
 
 // Day 18 switches. Turn on only after the Defender for Containers plan is enabled.
 param enableDefenderSensor = false
+param enableAzurePolicy = false
 param defenderWorkspaceResourceId = ''

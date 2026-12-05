@@ -65,7 +65,7 @@ Azure's free account has spending protection unless you explicitly upgrade. Budg
 | 15 | [Defender for Servers, MDVM, Arc, and Machine Configuration](labs/day-15-defender-servers.md) | Server protection and hybrid-control decisions | Hands-on + simulation |
 | 16 | [ACR and AKS security baseline](labs/day-16-aks-acr-baseline.md) ([guided walkthrough](labs/guided/day-16-guided.md)) | Private images, Kubernetes RBAC, network and policy baseline | Cost-burst |
 | 17 | [AKS workload identity and Key Vault CSI](labs/day-17-aks-key-vault-csi.md) ([guided walkthrough](labs/guided/day-17-guided.md)) | Pod access to Key Vault without embedded credentials | Cost-burst |
-| 18 | [Defender for Containers](labs/day-18-defender-containers.md) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
+| 18 | [Defender for Containers](labs/day-18-defender-containers.md) ([guided walkthrough](labs/guided/day-18-guided.md)) | Posture, sensor, vulnerability, and runtime coverage | Trial + cost-burst |
 | 19 | [Defender CSPM and regulatory compliance](labs/day-19-defender-cspm.md) | Attack paths, agentless scanning, secret findings, standards | Trial |
 | 20 | [Defender workload protection plans](labs/day-20-defender-workload-plans.md) | Storage, Key Vault, SQL, Resource Manager, DNS, and AI protection | Trial + metered add-on |
 | 21 | [Microsoft Foundry secure foundation](labs/day-21-foundry-foundation.md) | Foundry project, model, RBAC, managed identity, network design | Hands-on |
