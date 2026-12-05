@@ -219,7 +219,10 @@ Expected output: `{"status":"ok"}`. Basic auth is off, so the deploy goes throug
    ```bash
    az webapp show -g $RG_APP -n $APP --query possibleOutboundIpAddresses -o tsv | tr ',' '\n'
    ```
-   Select **Apply**. *(Residual risk: Free-tier outbound IPs are shared with other tenants on the same stamp. RBAC still blocks them, but in production you would use Basic+ with VNet integration and a private endpoint. This exception is closed in teardown.)*
+   Select **Apply**.
+   > **Heads-up (seen in a real run):** App Service resolves Key Vault references from *platform* IPs that may not be in `possibleOutboundIpAddresses`. If the reference stays `AccessToKeyVaultDenied` (a ForbiddenByFirewall error), enable the vault's **AuditEvent** diagnostic to `law-sc500-sec-cc`, restart the app, and query `AzureDiagnostics | where ResourceProvider == "MICROSOFT.KEYVAULT" | where identity_claim_oid_g == "<app principal id>" | project TimeGenerated, CallerIPAddress, ResultSignature`. Add those `CallerIPAddress` values. Denied calls are logged too, so the firewall can stay on Deny.
+
+   *(Residual risk: Free-tier outbound IPs are shared with other tenants on the same stamp. RBAC still blocks them, but in production you would use Basic+ with VNet integration and a private endpoint. This exception is closed in teardown.)*
 2. **Web App > Settings > Environment variables > App settings > + Add:**
    - Name `PATHFINDER_SYNTHETIC_CONFIG`
    - Value `@Microsoft.KeyVault(VaultName=<KV>;SecretName=pathfinder-synthetic-config)`
@@ -935,6 +938,7 @@ Use this as your checklist when you integrate WAF at work.
 |---|---|---|
 | Create fails: *Operation cannot be completed without additional quota... Current Limit (F1 App Service instances): 0* | Free/trial subscriptions often start with an App Service quota of 0 in a region | **Quotas > App Service >** region **Canada Central > F1 instances > New quota request** (limit 10; also B1 = 1). It is usually auto-approved in minutes. Otherwise create the plan and app in **Canada East** (still in Canada); App Gateway reaches it over its public hostname, so nothing else changes. |
 | `az webapp deploy` sits at *Starting the site...* for minutes | F1 cold start: the container image is pulled and started on shared compute (often 3–5 min the first time) | Wait, then `curl -s -m 60 https://$APP_HOST/health`. If it still fails, enable container logging (`az webapp log config --docker-container-logging filesystem`) and run `az webapp log tail`. Check that Startup Command = `node server.js` and that the zip holds files, not a folder. |
+| Reference stays `AccessToKeyVaultDenied` although every outbound IP is allowed | The platform resolves references from IPs outside the app's outbound list (ForbiddenByFirewall) | Confirm by setting the vault to `--default-action Allow` for 1 minute and refreshing. If it resolves, find the real caller IP in the KV AuditEvent logs (step 1.5 heads-up), add it, and set the vault back to Deny. The production fix is VNet integration + private endpoint. |
 | Key vault reference shows a red mark | Missing **Key Vault Secrets User**, the vault uses *access policies* instead of RBAC, or the firewall blocks the app's IPs | Check the secret's IAM, **Key Vault > Access configuration**, and the firewall IP list (1.5) |
 | `get-access-token` error AADSTS65001 / consent | Azure CLI is not pre-authorized on the API | Step 0.4.3 |
 | 401 even with a token | Audience or issuer mismatch (v1 token vs v2 issuer) | Step 0.4.4 (`requestedAccessTokenVersion: 2`); include both audiences in 1.6 |
