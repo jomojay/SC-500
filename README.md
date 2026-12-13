@@ -4,6 +4,10 @@ This repository is a from-scratch, 30-day implementation project for **Exam SC-5
 
 The plan was checked against the [official SC-500 study guide](https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-500) on **2026-08-18**. Microsoft can change preview features, product names, portal paths, regional availability, quotas, and licensing. Each lab links to the primary documentation used to verify it.
 
+## Exam prep (SC-500 on 2026-12-19)
+
+The [exam-prep kit](exam-prep/README.md) has a day-by-day plan to exam day, a high-yield cheat sheet, 124 practice questions with Learn-cited answers, and exam-day logistics.
+
 ## Project scenario
 
 You are the cloud security engineer for **Northstar Community Employment Services (NCES)**, a fictional British Columbia nonprofit. NCES is replacing a legacy case-management system with a cloud platform called **Pathfinder**. Pathfinder stores resumes and case notes, exposes a partner portal, and uses an AI agent to summarize case notes and suggest employment resources.
