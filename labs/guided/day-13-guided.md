@@ -164,9 +164,9 @@ The lab sends diagnostics "to the security workspace later used by Sentinel". Cr
 | | Publish | **Code** |
 | | Runtime stack | **Node 22 LTS** |
 | | Operating system | **Linux** |
-| | Region | **Canada Central** |
+| | Region | **Canada Central**. If you get a quota error, use **Canada East** (see [Troubleshooting](#troubleshooting)). Everything else in the guide stays the same. |
 | | Linux plan | **Create new** > `asp-sc500-d13-free` |
-| | Pricing plan | **Free F1** (open "Explore pricing plans" if it is not listed) |
+| | Pricing plan | **Free F1** (open "Explore pricing plans" if it is not listed). A quota error here? See [Troubleshooting](#troubleshooting). |
 | Database | | none |
 | Deployment | Basic authentication | **Disable** |
 | Networking | Enable public access | **On** (F1 cannot use VNet integration or private endpoints) |
@@ -192,7 +192,7 @@ Select **Review + create > Create**.
 
 Select **Save > Continue**.
 
-Then go to **Monitoring > Health check**: **Enable**, path `/health`, then **Save**.
+**Monitoring > Health check** needs Basic (B1) or above, so it's unavailable on F1. Skip it. The App Gateway runs its own `/health` probe in step 5.3. On Basic+ you would enable it with path `/health`.
 
 ### 1.3 Deploy the stub API
 In Cloud Shell:
@@ -219,7 +219,10 @@ Expected output: `{"status":"ok"}`. Basic auth is off, so the deploy goes throug
    ```bash
    az webapp show -g $RG_APP -n $APP --query possibleOutboundIpAddresses -o tsv | tr ',' '\n'
    ```
-   Select **Apply**. *(Residual risk: Free-tier outbound IPs are shared with other tenants on the same stamp. RBAC still blocks them, but in production you would use Basic+ with VNet integration and a private endpoint. This exception is closed in teardown.)*
+   Select **Apply**.
+   > **Heads-up (seen in a real run):** App Service resolves Key Vault references from *platform* IPs that may not be in `possibleOutboundIpAddresses`. If the reference stays `AccessToKeyVaultDenied` (a ForbiddenByFirewall error), enable the vault's **AuditEvent** diagnostic to `law-sc500-sec-cc`, restart the app, and query `AzureDiagnostics | where ResourceProvider == "MICROSOFT.KEYVAULT" | where identity_claim_oid_g == "<app principal id>" | project TimeGenerated, CallerIPAddress, ResultSignature`. Add those `CallerIPAddress` values. Denied calls are logged too, so the firewall can stay on Deny.
+
+   *(Residual risk: Free-tier outbound IPs are shared with other tenants on the same stamp. RBAC still blocks them, but in production you would use Basic+ with VNet integration and a private endpoint. This exception is closed in teardown.)*
 2. **Web App > Settings > Environment variables > App settings > + Add:**
    - Name `PATHFINDER_SYNTHETIC_CONFIG`
    - Value `@Microsoft.KeyVault(VaultName=<KV>;SecretName=pathfinder-synthetic-config)`
@@ -624,7 +627,7 @@ Day 16 creates its own ACR. Keeping this one for 3 days would cost about US$0.50
 On **Review + create**, read the **estimated price** and record it. Then select **Create** and **write down the time**. Provisioning takes about 5–10 minutes.
 
 When it finishes, add a health probe on `/health`. The default probe hits `/`, which returns 401 because of Easy Auth, and the backend would show *Unhealthy*.
-**Application gateway > Settings > Health probes > + Add**
+**Application gateway > Settings > Health probes.** If the wizard already created a probe named `bes-webapp-https…` (it does when "Create custom probes" was Yes), **edit that one** instead. A backend setting holds only one probe, so the Add panel's Backend settings dropdown will be empty. Otherwise use **+ Add**:
 - Name `probe-health`, Protocol **HTTPS**, **Pick host name from backend settings: Yes**, Path `/health`, interval 30, timeout 30, unhealthy threshold 3
 - Backend settings: `bes-webapp-https`
 - **Test > Add**
@@ -641,6 +644,7 @@ Check **Monitoring > Backend health**: status should be **Healthy**.
 ### 5.5 Lock the backend so the WAF cannot be bypassed
 **Web App > Settings > Networking > Public network access > Enabled from select virtual networks and IP addresses**
 - **Main site:** Unmatched rule action **Deny**. **+ Add:** name `allow-appgw-subnet`, Action **Allow**, Priority **100**, Type **Virtual Network**, VNet `vnet-app`, Subnet `snet-appgw`. **Add rule.**
+- **+ Add** a second rule: name `allow-appgw-public-ip`, Action **Allow**, Priority **110**, Type **IPv4**, IP address block `<AGW public IP>/32`. **Add rule.** *(Needed if your Web App is in Canada East: a Canada Central subnet's service endpoint may not cover a Canada East app, and then the gateway arrives from its public IP instead. It's harmless when both are in the same region.)*
 - **Advanced tool site:** untick **Use main site rules**. Leave unmatched action **Allow** so that `az webapp deploy` still works. Kudu basic auth is off anyway.
 - **Save**
 
@@ -851,7 +855,7 @@ modules/containerapp.bicep ACR (admin off) + UAMI AcrPull + consumption environm
 src/webapp, src/function   the same code used in the portal lab
 ```
 
-It deploys into a **separate resource group** so it never overwrites your portal build, and teardown is a single command.
+It deploys into a **separate resource group** so it never overwrites your portal build, and teardown is a single command. The Web App goes to `appServiceLocation` (default **canadaeast**, because of the free-credit App Service quota). Everything else uses `location` (canadacentral).
 
 ### 9.1 Validate (free)
 ```bash
@@ -932,6 +936,10 @@ Use this as your checklist when you integrate WAF at work.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Create fails: *Operation cannot be completed without additional quota... Current Limit (F1 App Service instances): 0* | Free/trial subscriptions often start with an App Service quota of 0 in a region | **Quotas > App Service >** region **Canada Central > F1 instances > New quota request** (limit 10; also B1 = 1). It is usually auto-approved in minutes. Otherwise create the plan and app in **Canada East** (still in Canada); App Gateway reaches it over its public hostname, so nothing else changes. |
+| `az webapp deploy` sits at *Starting the site...* for minutes | F1 cold start: the container image is pulled and started on shared compute (often 3–5 min the first time) | Wait, then `curl -s -m 60 https://$APP_HOST/health`. If it still fails, enable container logging (`az webapp log config --docker-container-logging filesystem`) and run `az webapp log tail`. Check that Startup Command = `node server.js` and that the zip holds files, not a folder. |
+| Reference stays `AccessToKeyVaultDenied` although every outbound IP is allowed | The platform resolves references from IPs outside the app's outbound list (ForbiddenByFirewall) | Confirm by setting the vault to `--default-action Allow` for 1 minute and refreshing. If it resolves, find the real caller IP in the KV AuditEvent logs (step 1.5 heads-up), add it, and set the vault back to Deny. The production fix is VNet integration + private endpoint. |
+| `/health` suddenly returns 401 and the gateway backend goes Unhealthy | Editing the Microsoft provider in the portal rewrites authsettingsV2 and drops `excludedPaths` | Rerun `exclude_auth_paths $RG_APP $APP '["/health"]'` (step 1.7) after **any** portal edit to Authentication, then `az webapp restart` so Easy Auth reloads it |
 | Key vault reference shows a red mark | Missing **Key Vault Secrets User**, the vault uses *access policies* instead of RBAC, or the firewall blocks the app's IPs | Check the secret's IAM, **Key Vault > Access configuration**, and the firewall IP list (1.5) |
 | `get-access-token` error AADSTS65001 / consent | Azure CLI is not pre-authorized on the API | Step 0.4.3 |
 | 401 even with a token | Audience or issuer mismatch (v1 token vs v2 issuer) | Step 0.4.4 (`requestedAccessTokenVersion: 2`); include both audiences in 1.6 |

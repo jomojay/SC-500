@@ -6,6 +6,9 @@ targetScope = 'subscription'
 @description('Region for every Day 13 resource.')
 param location string = 'canadacentral'
 
+@description('Region for the App Service plan/Web App. Free-credit subscriptions often have 0 App Service quota in Canada Central; Canada East works and keeps data in Canada.')
+param appServiceLocation string = 'canadaeast'
+
 @description('Resource group created for the Bicep replay. Delete it when done.')
 param resourceGroupName string = 'rg-sc500-app-bicep-cc'
 
@@ -67,6 +70,7 @@ module network 'modules/network.bicep' = if (deployWaf) {
   params: {
     location: location
     tags: tags
+    suffix: suffix
   }
 }
 
@@ -74,7 +78,7 @@ module web 'modules/webapp.bicep' = {
   scope: rg
   name: 'd13-webapp'
   params: {
-    location: location
+    location: appServiceLocation
     tags: tags
     suffix: suffix
     apiClientId: apiClientId
@@ -83,6 +87,7 @@ module web 'modules/webapp.bicep' = {
     secretName: secretName
     workspaceResourceId: workspaceResourceId
     appGwSubnetId: deployWaf ? network!.outputs.appGwSubnetId : ''
+    appGwPublicIp: deployWaf ? network!.outputs.publicIpAddress : ''
   }
 }
 
@@ -129,6 +134,7 @@ module waf 'modules/waf.bicep' = if (deployWaf) {
     tags: tags
     suffix: suffix
     subnetId: network!.outputs.appGwSubnetId
+    publicIpId: network!.outputs.publicIpId
     backendFqdn: web.outputs.defaultHostName
     wafMode: wafMode
     workspaceResourceId: workspaceResourceId
@@ -151,6 +157,6 @@ output webAppUrl string = 'https://${web.outputs.defaultHostName}'
 output functionAppName string = func.outputs.functionAppName
 output storageAccountName string = func.outputs.storageAccountName
 output logicAppName string = logic.outputs.logicAppName
-output wafPublicIp string = deployWaf ? waf!.outputs.publicIp : 'not deployed'
+output wafPublicIp string = deployWaf ? network!.outputs.publicIpAddress : 'not deployed'
 output acrName string = deployContainerPlatform ? containers!.outputs.acrName : 'not deployed'
 output containerAppUrl string = deployContainerPlatform ? containers!.outputs.appUrl : 'not deployed'

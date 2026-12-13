@@ -5,6 +5,7 @@ param location string
 param tags object
 param suffix string
 param subnetId string
+param publicIpId string
 param backendFqdn string
 @allowed([
   'Detection'
@@ -15,18 +16,6 @@ param workspaceResourceId string
 
 var agwName = 'agw-sc500-d13-${suffix}'
 var agwId = resourceId('Microsoft.Network/applicationGateways', agwName)
-
-resource pip 'Microsoft.Network/publicIPAddresses@2024-05-01' = {
-  name: 'pip-${agwName}'
-  location: location
-  tags: tags
-  sku: {
-    name: 'Standard'
-  }
-  properties: {
-    publicIPAllocationMethod: 'Static'
-  }
-}
 
 resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies@2024-05-01' = {
   name: 'wafpol-sc500-d13-${suffix}'
@@ -172,7 +161,7 @@ resource agw 'Microsoft.Network/applicationGateways@2024-05-01' = {
         name: 'fe-public'
         properties: {
           publicIPAddress: {
-            id: pip.id
+            id: publicIpId
           }
         }
       }
@@ -284,4 +273,3 @@ resource diag 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
   }
 }
 
-output publicIp string = pip.properties.ipAddress
