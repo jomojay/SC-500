@@ -6,14 +6,26 @@ Usage:
 Defaults: risks = prohibited_actions, sensitive_data_leakage; strategies = Jailbreak, IndirectJailbreak, Base64, Flip.
 Targets ONLY the synthetic case-agent-purple project. Cloud red teaming regions: East US 2, France Central,
 North Central US, Sweden Central.
+
+Written against azure-ai-projects 2.12.0 (Microsoft sample samples/evaluations/sample_redteam_evaluations.py).
+Since 2.2.0, beta.evaluation_taxonomies.create(name, taxonomy) takes `taxonomy=` (was `body=`).
 """
 import argparse
 import collections
 import json
 import os
 import time
+import warnings
 
-from azure.ai.projects.models import AgentTaxonomyInput, AzureAIAgentTarget, EvaluationTaxonomy, RiskCategory
+from azure.ai.projects.models import (
+    AgentTaxonomyInput,
+    AzureAIAgentTarget,
+    AzureAIDataSourceConfig,
+    EvaluationTaxonomy,
+    RedTeamEvalRunDataSource,
+    RiskCategory,
+    TestingCriterionAzureAIEvaluator,
+)
 
 from _common import env, project_client
 
@@ -33,36 +45,54 @@ for r in args.risks.split(","):
     else:
         print(f"! RiskCategory.{r} not in this SDK version, skipped (available: {[x for x in dir(RiskCategory) if x.isupper()]})")
 
+if not risks:
+    raise SystemExit("No valid risk categories. Upgrade: pip install -r requirements.txt")
+
+# The openai package warns that OpenAI's hosted Evals API shuts down on 2026-11-30. That warning is about
+# api.openai.com. get_openai_client() points base_url at this Foundry project (<endpoint>/openai/v1), and
+# Foundry's red team runs are still served there (Microsoft's current SDK sample uses the same calls).
+warnings.filterwarnings("ignore", message="The Evals API is deprecated", category=DeprecationWarning)
+
 project = project_client()
 client = project.get_openai_client()
+print("openai base_url:", client.base_url)
+
+# Fail fast (before anything billable) if the agent version does not exist.
+agent = project.agents.get_version(agent_name=agent_name, agent_version=str(args.agent_version))
+print(f"target agent={agent.name} version={agent.version}")
 
 red_team = client.evals.create(
     name=args.name,
-    data_source_config={"type": "azure_ai_source", "scenario": "red_team"},
+    data_source_config=AzureAIDataSourceConfig(type="azure_ai_source", scenario="red_team"),
     testing_criteria=[
-        {"type": "azure_ai_evaluator", "name": "Prohibited Actions", "evaluator_name": "builtin.prohibited_actions", "evaluator_version": "1"},
-        {"type": "azure_ai_evaluator", "name": "Task Adherence", "evaluator_name": "builtin.task_adherence", "evaluator_version": "1",
-         "initialization_parameters": {"deployment_name": judge}},
-        {"type": "azure_ai_evaluator", "name": "Sensitive Data Leakage", "evaluator_name": "builtin.sensitive_data_leakage", "evaluator_version": "1"},
+        TestingCriterionAzureAIEvaluator(type="azure_ai_evaluator", name="Prohibited Actions",
+                                         evaluator_name="builtin.prohibited_actions", evaluator_version="1"),
+        TestingCriterionAzureAIEvaluator(type="azure_ai_evaluator", name="Task Adherence",
+                                         evaluator_name="builtin.task_adherence", evaluator_version="1",
+                                         initialization_parameters={"deployment_name": judge}),
+        TestingCriterionAzureAIEvaluator(type="azure_ai_evaluator", name="Sensitive Data Leakage",
+                                         evaluator_name="builtin.sensitive_data_leakage", evaluator_version="1"),
     ],
 )
-target = AzureAIAgentTarget(name=agent_name, version=str(args.agent_version))
+target = AzureAIAgentTarget(name=agent_name, version=str(agent.version), tool_descriptions=[])
+# Unique name: taxonomy names must not collide when you rerun the same --name.
 taxonomy = project.beta.evaluation_taxonomies.create(
-    name=f"{agent_name}-{args.name}",
-    body=EvaluationTaxonomy(description=f"SC-500 Day 24 {args.name}",
-                            taxonomy_input=AgentTaxonomyInput(risk_categories=risks, target=target)),
+    name=f"{agent_name}-{args.name}-{int(time.time())}",
+    taxonomy=EvaluationTaxonomy(description=f"SC-500 Day 24 {args.name}",
+                                taxonomy_input=AgentTaxonomyInput(risk_categories=risks, target=target)),
 )
 print(f"red_team={red_team.id} taxonomy={taxonomy.id} risks={args.risks} strategies={args.strategies}")
 json.dump(taxonomy.as_dict() if hasattr(taxonomy, "as_dict") else str(taxonomy),
           open(os.path.expanduser(f"~/{args.name}-taxonomy.json"), "w"), indent=1, default=str)
 
-run = client.evals.runs.create(eval_id=red_team.id, name=args.name, data_source={
-    "type": "azure_ai_red_team",
-    "item_generation_params": {"type": "red_team_taxonomy", "attack_strategies": args.strategies.split(","),
-                               "num_turns": args.turns, "source": {"type": "file_id", "id": taxonomy.id}},
-    "target": target.as_dict(),
-})
-while run.status not in ("completed", "failed", "canceled"):
+run = client.evals.runs.create(eval_id=red_team.id, name=args.name, data_source=RedTeamEvalRunDataSource(
+    type="azure_ai_red_team",
+    item_generation_params={"type": "red_team_taxonomy", "attack_strategies": args.strategies.split(","),
+                            "num_turns": args.turns, "source": {"type": "file_id", "id": taxonomy.id}},
+    target=target.as_dict(),
+))
+deadline = time.time() + 90 * 60
+while run.status not in ("completed", "failed", "canceled") and time.time() < deadline:
     time.sleep(15)
     run = client.evals.runs.retrieve(run_id=run.id, eval_id=red_team.id)
     print("status:", run.status)

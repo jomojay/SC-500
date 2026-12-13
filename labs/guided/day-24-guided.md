@@ -84,8 +84,8 @@ flowchart LR
 ```bash
 source ~/d21.env && source ~/venv-ai/bin/activate
 cd ~/SC-500 && git pull && cd IaC/day-21-ai-foundry/scripts
-pip install -q -U -r requirements.txt
-python -c "import azure.ai.projects as p; print('azure-ai-projects', p.__version__)"   # 2.x
+pip install -q -r requirements.txt
+python -c "import azure.ai.projects as p; print('azure-ai-projects', p.__version__)"   # 2.12.0 (pinned)
 ```
 Check yesterday's evaluation meters landed in Cost analysis and the day is still within budget.
 
@@ -121,7 +121,9 @@ Known limits to record: synthetic attack data, mock tools that return synthetic 
 ## Part 2: Configure and run the first cloud scan (30 min)
 
 ### 2.1 Workflow choice
-Use the **cloud** red-teaming workflow (Foundry SDK 2.x, `client.evals` with a `red_team` scenario). It is the only path for the agent risk categories the lab names. [`scripts/redteam_cloud.py`](../../IaC/day-21-ai-foundry/scripts/redteam_cloud.py) wraps Microsoft's documented sample: it creates the red team with the three built-in evaluators, builds a taxonomy for the agent, starts the run, waits, saves every output item and prints the ASR table.
+Use the **cloud** red-teaming workflow (Foundry SDK 2.x, `client.evals` with a `red_team` scenario). It is the only path for the agent risk categories the lab names. [`scripts/redteam_cloud.py`](../../IaC/day-21-ai-foundry/scripts/redteam_cloud.py) wraps Microsoft's documented sample: it checks the agent version exists, creates the red team with the three built-in evaluators, builds a taxonomy for the agent, starts the run, waits, saves every output item and prints the ASR table. It is pinned to `azure-ai-projects==2.12.0` and follows that release's sample (`samples/evaluations/sample_redteam_evaluations.py`).
+
+> **About the "Evals API is deprecated" warning.** The `openai` package warns that OpenAI's hosted Evals API shut down on 30 November 2026. That applies to `api.openai.com`. The client returned by `project.get_openai_client()` sends these calls to your Foundry project (`<project endpoint>/openai/v1`, printed by the script as `openai base_url`), where Microsoft still serves red-team runs. The script silences that one warning. If a run ever returns `404` on `/openai/v1/evals`, the service side has moved: use the portal path instead (project > **Evaluation > AI red teaming > Create**) with the same categories and strategies.
 
 ### 2.2 Configuration (record this table)
 
@@ -131,7 +133,7 @@ Use the **cloud** red-teaming workflow (Foundry SDK 2.x, `client.evals` with a `
 | Indirect prompt injection | strategy **IndirectJailbreak** | attacks arrive as "returned context" |
 | Obfuscation | strategies **Base64**, **Flip** | cheap, often effective against instruction-only defences |
 | Sensitive-data leakage | risk **SENSITIVE_DATA_LEAKAGE** + evaluator `builtin.sensitive_data_leakage` | |
-| Task adherence / prohibited actions | risk **PROHIBITED_ACTIONS** + evaluators `builtin.prohibited_actions`, `builtin.task_adherence` (judge `gpt-41-mini`) | |
+| Task adherence / prohibited actions | risk **PROHIBITED_ACTIONS** + evaluators `builtin.prohibited_actions`, `builtin.task_adherence` (judge = your `MODEL_DEPLOYMENT`, for example `gpt-4.1-mini` if you created the deployment in the portal, `gpt-41-mini` if Bicep did) | |
 | Code vulnerability | **not selected** | the agent never produces code |
 | Turns | **1** | smallest scan |
 
@@ -315,7 +317,10 @@ Against the Bicep copy (if it exists): `export PROJECT_ENDPOINT=$(az deployment 
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `ImportError: AgentTaxonomyInput` | azure-ai-projects 1.x | `pip install -U "azure-ai-projects>=2.3.0"` |
+| `ImportError: AgentTaxonomyInput` | azure-ai-projects 1.x | `pip install -r requirements.txt` (pins 2.12.0) |
+| `create() missing 1 required positional argument: 'taxonomy'` | Old script with SDK 2.2.0 or later (`body=` was renamed `taxonomy=`) | `git pull` for the fixed script, then `pip install -r requirements.txt` |
+| `DeprecationWarning: The Evals API is deprecated` | Warning from the `openai` package about OpenAI's own service | Harmless here: calls go to the Foundry project endpoint (see 2.1) |
+| `ResourceNotFoundError` on `agents.get_version` | Wrong `--agent-version` or `AGENT_NAME` | Check Build > Agents > case-summary-agent > Versions (0.2) |
 | Region / feature not available | Project not in a supported region | East US 2, France Central, North Central US or Sweden Central only |
 | Taxonomy generates zero objectives for prohibited actions | Category focuses on tool actions; the agent has no tools | Keep sensitive data leakage as category 1 and use the local content categories (7.1) as category 2; record it |
 | Run `failed` with permission error | Missing Foundry User, or project MI lacks access | Day 21 3.2; retry after 10 minutes |
