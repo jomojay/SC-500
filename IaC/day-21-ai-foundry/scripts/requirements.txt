@@ -1,3 +1,5 @@
-azure-ai-projects>=2.3.0
+# Tested 2026-12-13 on Python 3.10+. Pinned because the beta evaluation/red-team operations
+# change signatures between minor releases (2.2.0 renamed taxonomies.create(body=) to taxonomy=).
+azure-ai-projects==2.12.0
 azure-identity>=1.19.0
-openai>=1.99.0
+openai>=3.0.0,<4
